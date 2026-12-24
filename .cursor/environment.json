@@ -1,0 +1,5 @@
+{
+  "virtualization": "nested",
+  "baseInstall": "bash .cursor/install-toolchains.sh",
+  "install": "cd server && cargo fetch"
+}
