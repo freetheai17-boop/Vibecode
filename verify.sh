@@ -4,13 +4,13 @@ root="$(cd "$(dirname "$0")" && pwd)"
 
 echo "== server tests =="
 export DATABASE_URL="${DATABASE_URL:-postgres://nanogram:nanogram@127.0.0.1:5432/nanogram}"
-(cd "$root/server" && cargo test --test api)
+(cd "$root/rust-server" && cargo test --test api)
 
 echo "== rustfmt =="
-(cd "$root/server" && cargo fmt --check)
+(cd "$root/rust-server" && cargo fmt --check)
 
 echo "== clippy =="
-(cd "$root/server" && cargo clippy --all-targets -- -D warnings)
+(cd "$root/rust-server" && cargo clippy --all-targets -- -D warnings)
 
 echo "== android assemble =="
 (cd "$root/android" && ./gradlew :app:assembleDebug)

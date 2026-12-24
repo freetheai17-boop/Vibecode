@@ -13,7 +13,7 @@ async fn setup() -> (AppState, String) {
         .connect(&url)
         .await
         .unwrap();
-    sqlx::migrate!("./migrations").run(&pool).await.unwrap();
+    sqlx::migrate!("../server/migrations").run(&pool).await.unwrap();
     sqlx::query("DELETE FROM rate_limits")
         .execute(&pool)
         .await

@@ -1,5 +1,5 @@
 {
   "virtualization": "nested",
   "baseInstall": "bash .cursor/install-toolchains.sh",
-  "install": "cd server && cargo fetch"
+  "install": "cd rust-server && cargo fetch"
 }

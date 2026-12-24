@@ -20,7 +20,7 @@ async fn main() -> anyhow::Result<()> {
         .max_connections(10)
         .connect(&database_url)
         .await?;
-    sqlx::migrate!("./migrations").run(&pool).await?;
+    sqlx::migrate!("../server/migrations").run(&pool).await?;
 
     let (live, _) = broadcast::channel(1024);
     let web_dir = std::env::var("WEB_DIR").unwrap_or_else(|_| {

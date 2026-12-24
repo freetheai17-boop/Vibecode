@@ -3,7 +3,8 @@
 Read `PLAN.md` and `PROGRESS.md` at the start of every session.
 
 - Android client: `android/`
-- Rust server: `server/`
+- Rust server: `rust-server/`
+- Hosted Node API and download site: `server/`
 - Download site: `web/`
 - Contract: `contract/nanogram.proto`
 

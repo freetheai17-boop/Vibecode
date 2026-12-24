@@ -24,7 +24,7 @@
 
 ## Hosting
 
-- Phase 0 publish of the Rust server is still unverified. Grok Build Apps documentation describes web apps and Postgres, not a custom Rust process. If publish cannot run the binary, the choices are: host the Rust server elsewhere and publish only the site, or switch to Go with approval.
+- Grok Build Apps run a web app and Postgres. The published `server/` folder is the Node API. The Rust server stays in `rust-server/` for local runs.
 
 ## Push
 

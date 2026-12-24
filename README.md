@@ -10,7 +10,7 @@ Messages travel over HTTPS and are stored readable on the server. Nanogram does 
 2. Start the server:
 
 ```
-cd server
+cd rust-server
 DATABASE_URL=postgres://nanogram:nanogram@127.0.0.1:5432/nanogram \
 PORT=8080 WEB_DIR=../web ADMIN_PASSWORD=dev-admin \
 cargo run
@@ -42,7 +42,7 @@ adb shell pm grant app.nanogram.messenger.debug android.permission.ACCESS_LOCAL_
 
 The Rust server listens on `PORT`, reads `DATABASE_URL`, and serves `WEB_DIR`. `DATABASE_URL` is required. Admin pages stay closed until `ADMIN_PASSWORD` is set. Optional: `INVITE_CODE`.
 
-A multi-stage image is in `server/Dockerfile`.
+A multi-stage image is in `rust-server/Dockerfile`.
 
 Grok Build hosting publishes the `server` folder as a Node app:
 
