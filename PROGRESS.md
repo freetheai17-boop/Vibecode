@@ -14,8 +14,8 @@ Updated 2026-12-25.
 
 ## Next
 
-- Publish the hosted Node API on Grok Build and confirm `https://nanogram.apps.grok.bot/health`.
-- Release signing, a public API URL, and a real-phone install.
+- Install the signed APK on a real phone. Emulator registration against the public API worked.
+- Put the signed APK, size, and SHA-256 on the download page. The page still points at `/nanogram.apk`.
 
 ## Open problems
 
@@ -23,9 +23,11 @@ Updated 2026-12-25.
 - Server queries are runtime sqlx, not compile-time `query!`.
 - Push uses the no-Firebase fallback: live poll while open, WorkManager every 15 minutes. Firebase needs a Google account and a phone check.
 - Android 17 blocks `10.0.2.2` until `ACCESS_LOCAL_NETWORK` is granted. The debug build declares and requests it.
-- Grok Build hosting runs a web app, not the Rust binary. The Rust crate lives in `rust-server/`. `server/` is the Node API and download site, using the same protobuf routes and Postgres schema. Local `next start` on port 8082 registered two users, opened a direct chat, sent and edited a message, uploaded a file, and woke a live poll. The public URL is not verified yet.
-- Release signing, public URL and a real-phone install are unverified.
-- Not every Phase 5–8 gate is measured: resumed uploads, 100-message disconnects, R8, and the traffic budgets are unverified.
+- Grok Build hosting runs a web app, not the Rust binary. The Rust crate lives in `rust-server/`. `server/` is the Node API and download site, using the same protobuf routes and Postgres schema.
+- `https://nanogram.apps.grok.bot/health` returns the protobuf health response. The live site serves `/`, `/privacy`, and `/ru`.
+- The published API registered two users, delivered a direct message, and stored a file. Those accounts, and the emulator account `phone_a_live1`, were deleted afterward and can no longer sign in.
+- A signed release APK was built with `-Pnanogram.baseUrl=https://nanogram.apps.grok.bot`. `apksigner verify` passed. The emulator installed it and `phone_a_live1` reached Saved Messages. A real-phone install is unverified.
+- Not every Phase 5–8 gate is measured: resumed uploads, 100-message disconnects, and the traffic budgets are unverified. The release build did run R8.
 
 ## Commands
 
