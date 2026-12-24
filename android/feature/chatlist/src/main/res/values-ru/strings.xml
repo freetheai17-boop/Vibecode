@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nanogram</string>
+    <string name="search">Поиск</string>
+    <string name="settings">Настройки</string>
+    <string name="folder_all">Все</string>
+    <string name="folder_unread">Новые %1$d</string>
+    <string name="folder_groups">Группы</string>
+    <string name="new_chat">Новый чат</string>
+    <string name="new_group">Новая группа</string>
+    <string name="new_channel">Новый канал</string>
+    <string name="empty_title">Здесь пока нет чатов</string>
+    <string name="empty_body">Найдите человека по имени пользователя</string>
+    <string name="empty_action">Начать чат</string>
+    <string name="waiting_network">Ожидание сети…</string>
+    <string name="archive">Архив</string>
+    <string name="saved">Избранное</string>
+</resources>

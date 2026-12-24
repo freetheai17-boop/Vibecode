@@ -1,0 +1,289 @@
+syntax = "proto3";
+
+package nanogram.v1;
+
+// Nanogram wire contract. Bodies on /v1 are these messages.
+
+message Error {
+  string code = 1;
+  string message = 2;
+}
+
+message User {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string bio = 4;
+  int64 last_seen_at = 5;
+  bool online = 6;
+  string last_seen_privacy = 7; // everyone, contacts, nobody
+}
+
+message Session {
+  string id = 1;
+  string device_name = 2;
+  int64 created_at = 3;
+  int64 last_seen_at = 4;
+  bool current = 5;
+}
+
+message AuthResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expires_at = 3;
+  User user = 4;
+  Session session = 5;
+}
+
+message RegisterRequest {
+  string username = 1;
+  string display_name = 2;
+  string password = 3;
+  string invite_code = 4;
+  string device_name = 5;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+  string device_name = 3;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message SessionList {
+  repeated Session sessions = 1;
+}
+
+message UpdateProfileRequest {
+  string display_name = 1;
+  string bio = 2;
+  string last_seen_privacy = 3;
+}
+
+message UserSearchResponse {
+  repeated User users = 1;
+}
+
+message ReportRequest {
+  string reason = 1;
+}
+
+message Chat {
+  string id = 1;
+  string type = 2; // direct, group, channel, saved
+  string title = 3;
+  string photo_id = 4;
+  int64 last_seq = 5;
+  int64 last_read_seq = 6;
+  int32 unread = 7;
+  bool muted = 8;
+  bool archived = 9;
+  bool pinned = 10;
+  string peer_id = 11;
+  string last_text = 12;
+  int64 last_at = 13;
+  string last_sender_name = 14;
+  int32 member_count = 15;
+  string draft = 16;
+  string role = 17;
+}
+
+message ChatList {
+  repeated Chat chats = 1;
+}
+
+message CreateChatRequest {
+  string type = 1;
+  string title = 2;
+  repeated string member_ids = 3;
+  string peer_id = 4;
+}
+
+message UpdateChatRequest {
+  string title = 1;
+  optional bool muted = 2;
+  optional bool archived = 3;
+  optional bool pinned = 4;
+  int64 muted_until = 5;
+  optional string draft = 6;
+}
+
+message Member {
+  User user = 1;
+  string role = 2;
+}
+
+message MemberList {
+  repeated Member members = 1;
+}
+
+message MemberChangeRequest {
+  string user_id = 1;
+  string role = 2;
+}
+
+message Reaction {
+  string emoji = 1;
+  string user_id = 2;
+}
+
+message Media {
+  string id = 1;
+  string mime = 2;
+  int64 size = 3;
+  string sha256 = 4;
+  int32 width = 5;
+  int32 height = 6;
+  int32 duration_ms = 7;
+  bytes placeholder = 8;
+}
+
+message Message {
+  string id = 1;
+  string chat_id = 2;
+  int64 seq = 3;
+  string sender_id = 4;
+  string sender_name = 5;
+  string client_msg_id = 6;
+  string type = 7; // text, photo, file, voice
+  string text = 8;
+  string reply_to = 9;
+  string forwarded_from = 10;
+  int64 created_at = 11;
+  int64 edited_at = 12;
+  int64 deleted_at = 13;
+  repeated Reaction reactions = 14;
+  Media media = 15;
+  bool pinned = 16;
+  string state = 17; // pending, sent, read, failed
+}
+
+message MessagePage {
+  repeated Message messages = 1;
+  bool has_more = 2;
+}
+
+message SendMessageRequest {
+  string client_msg_id = 1;
+  string type = 2;
+  string text = 3;
+  string reply_to = 4;
+  string media_id = 5;
+}
+
+message EditMessageRequest {
+  string text = 1;
+}
+
+message DeleteMessageRequest {
+  bool for_everyone = 1;
+}
+
+message ForwardRequest {
+  string to_chat_id = 1;
+  string client_msg_id = 2;
+}
+
+message ReactRequest {
+  string emoji = 1;
+}
+
+message ReadRequest {
+  int64 seq = 1;
+}
+
+message TypingRequest {
+  bool typing = 1;
+}
+
+message MediaBeginRequest {
+  string mime = 1;
+  int64 size = 2;
+  string sha256 = 3;
+  int32 width = 4;
+  int32 height = 5;
+  int32 duration_ms = 6;
+  bytes placeholder = 7;
+}
+
+message MediaBeginResponse {
+  string media_id = 1;
+  int32 chunk_size = 2;
+  bool already_present = 3;
+}
+
+message MediaFinishRequest {
+  string media_id = 1;
+}
+
+message Update {
+  int64 pts = 1;
+  string type = 2;
+  bytes payload = 3;
+  int64 created_at = 4;
+}
+
+message SyncResponse {
+  int64 pts = 1;
+  repeated Update updates = 2;
+}
+
+message SearchResponse {
+  repeated Chat chats = 1;
+  repeated Message messages = 2;
+}
+
+message Folder {
+  string id = 1;
+  string title = 2;
+  repeated string chat_ids = 3;
+}
+
+message FolderList {
+  repeated Folder folders = 1;
+}
+
+message FolderUpsertRequest {
+  string id = 1;
+  string title = 2;
+  repeated string chat_ids = 3;
+}
+
+message Health {
+  string status = 1;
+  int64 time = 2;
+}
+
+message LiveSignal {
+  string kind = 1; // sync, typing
+  string chat_id = 2;
+  string user_id = 3;
+}
+
+message PushTokenRequest {
+  string token = 1;
+}
+
+message PrivacySettings {
+  string last_seen = 1;
+  string group_invites = 2;
+}
+
+message AdminReport {
+  string id = 1;
+  string reporter_id = 2;
+  string target_id = 3;
+  string reason = 4;
+  int64 created_at = 5;
+}
+
+message AdminReportList {
+  repeated AdminReport reports = 1;
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nanogram</string>
+    <string name="welcome_tagline">Быстрые сообщения, которые берегут трафик</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="sign_in">Войти</string>
+    <string name="new_account">Новый аккаунт</string>
+    <string name="name">Имя</string>
+    <string name="username">Имя пользователя</string>
+    <string name="username_hint">Свободно. Латиница, цифры и _</string>
+    <string name="password">Пароль</string>
+    <string name="password_hint">Не меньше 8 символов. Сообщения хранятся на сервере без сквозного шифрования.</string>
+    <string name="continue_label">Продолжить</string>
+    <string name="back">Назад</string>
+    <string name="sign_in_title">Вход</string>
+    <string name="auth_error">Не удалось войти. Проверьте имя и пароль.</string>
+    <string name="register_error">Не удалось создать аккаунт. Попробуйте другое имя.</string>
+    <string name="network_error">Не удалось связаться с сервером. Проверьте соединение и попробуйте снова.</string>
+</resources>

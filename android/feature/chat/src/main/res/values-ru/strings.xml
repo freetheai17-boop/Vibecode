@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Назад</string>
+    <string name="menu">Меню</string>
+    <string name="online">в сети</string>
+    <string name="direct_status">Личный чат</string>
+    <string name="saved_status">Избранное</string>
+    <string name="members">%1$d участников</string>
+    <string name="today">Сегодня</string>
+    <string name="reply">Ответить</string>
+    <string name="forward">Переслать</string>
+    <string name="copy">Копировать</string>
+    <string name="edit">Изменить</string>
+    <string name="pin">Закрепить</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_me">Удалить у меня</string>
+    <string name="delete_everyone">Удалить у всех</string>
+    <string name="retry">Не отправилось. Нажмите, чтобы повторить.</string>
+    <string name="info">О чате</string>
+    <string name="mute">Без звука</string>
+    <string name="unmute">Включить звук</string>
+    <string name="archive">В архив</string>
+    <string name="photo_message">Фото</string>
+    <string name="file_message">Файл</string>
+    <string name="voice_message">Голосовое</string>
+    <string name="edited">изменено</string>
+</resources>

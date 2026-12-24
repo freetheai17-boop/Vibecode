@@ -1,0 +1,41 @@
+# Build
+**/target/
+**/node_modules/
+**/.next/
+**/.pglite/
+**/.gradle/
+**/build/
+**/.kotlin/
+**/local.properties
+**/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets and local state
+.env
+.env.*
+*.jks
+*.keystore
+google-services.json
+**/secrets/
+.pglite/
+
+# OS
+.DS_Store
+
+# sqlx offline is committed
+# server/.sqlx is committed when generated
+
+# Android
+captures/
+*.hprof
+
+# Logs
+*.log

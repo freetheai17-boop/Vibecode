@@ -1,0 +1,23 @@
+@font-face{font-family:"Roboto Flex";src:url("/fonts/roboto-flex-latin.woff2") format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Roboto Flex";src:url("/fonts/roboto-flex-cyrillic.woff2") format("woff2");font-weight:400 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light dark;--primary:#006A60;--on-primary:#fff;--surface:#F4FBF8;--on:#161D1B;--muted:#3F4946;--container:#9EF2E4;--secondary:#CCE8E2;--high:#E3EAE7}
+@media (prefers-color-scheme:dark){:root{--primary:#82D5C8;--on-primary:#003731;--surface:#0E1513;--on:#DDE4E1;--muted:#BEC9C5;--container:#005048;--secondary:#334B47;--high:#252B2A}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface);color:var(--on);font:16px/24px "Roboto Flex",sans-serif}
+a{color:var(--primary)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:18px}
+.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:64px 0}
+.hero>div:first-child{flex:1 1 320px;min-width:0}
+.hero h1{margin:0;font-size:45px;line-height:52px;font-weight:600}
+.phones{flex:0 0 auto}
+.lead{color:var(--muted)}
+.btn{display:inline-block;padding:18px 32px;border-radius:32px;background:var(--primary);color:var(--on-primary);text-decoration:none;font-weight:600}
+.meta{font-size:12px;color:var(--muted)}
+.phones{display:flex;gap:16px}
+.phone{width:96px;height:200px;border-radius:16px;border:6px solid var(--on)}
+.p1{background:var(--container)}.p2{background:var(--secondary)}.p3{background:var(--high)}
+ol{font-size:16px}
+.links{display:flex;gap:24px}
+.mark{width:40px;height:40px;border-radius:40% 40% 40% 8px;background:#006A60;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:8px}
+.mark i{width:8px;height:8px;border-radius:50%;background:#9EF2E4;display:block}
