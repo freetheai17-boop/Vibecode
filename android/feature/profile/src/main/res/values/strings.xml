@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="members_online">%1$d members, %2$d online</string>
+    <string name="sound_on">Sound on</string>
+    <string name="sound_off">Muted</string>
+    <string name="search">Search</string>
+    <string name="leave">Leave</string>
+    <string name="media">Media, files, links</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_on">On</string>
+    <string name="members">Members</string>
+    <string name="owner">owner</string>
+    <string name="admin">admin</string>
+    <string name="block">Block</string>
+    <string name="report">Report</string>
+    <string name="report_reason">Spam or abuse</string>
+    <string name="photo_viewer_reply">Reply</string>
+    <string name="photo_viewer_forward">Forward</string>
+    <string name="photo_viewer_save">Save</string>
+</resources>

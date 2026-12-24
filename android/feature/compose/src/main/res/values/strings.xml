@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_hint">Message</string>
+    <string name="attach">Attach</string>
+    <string name="record_voice">Record voice message</string>
+    <string name="send">Send</string>
+    <string name="replying">Reply</string>
+    <string name="editing">Edit</string>
+    <string name="cancel">Cancel</string>
+    <string name="photo">Photo</string>
+    <string name="file">File</string>
+    <string name="camera">Camera</string>
+    <string name="send_photos">Send photos</string>
+    <string name="recording">Recording</string>
+    <string name="slide_cancel">Slide to cancel</string>
+</resources>

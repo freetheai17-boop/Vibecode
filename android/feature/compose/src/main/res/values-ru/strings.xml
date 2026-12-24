@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_hint">Сообщение</string>
+    <string name="attach">Вложить</string>
+    <string name="record_voice">Записать голосовое</string>
+    <string name="send">Отправить</string>
+    <string name="replying">Ответ</string>
+    <string name="editing">Изменить</string>
+    <string name="cancel">Отмена</string>
+    <string name="photo">Фото</string>
+    <string name="file">Файл</string>
+    <string name="camera">Камера</string>
+    <string name="send_photos">Отправить фото</string>
+    <string name="recording">Запись</string>
+    <string name="slide_cancel">Смахните для отмены</string>
+</resources>

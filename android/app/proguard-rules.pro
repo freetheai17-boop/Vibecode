@@ -1,0 +1,2 @@
+-keep class app.nanogram.messenger.core.network.** { *; }
+-dontwarn okhttp3.**

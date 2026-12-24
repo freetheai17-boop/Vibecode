@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="query">What to find</string>
+    <string name="all">All</string>
+    <string name="photos">Photos</string>
+    <string name="files">Files</string>
+    <string name="links">Links</string>
+    <string name="chats">Chats</string>
+    <string name="messages">Messages</string>
+    <string name="new_chat">New chat</string>
+    <string name="search_name">Search by name</string>
+    <string name="new_group">New group</string>
+    <string name="new_group_sub">Up to 200 members</string>
+    <string name="new_channel">New channel</string>
+    <string name="new_channel_sub">Posts for subscribers</string>
+    <string name="contacts">Contacts</string>
+    <string name="group_title">Group name</string>
+    <string name="create">Create</string>
+</resources>

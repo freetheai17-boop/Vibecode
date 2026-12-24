@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nanogram</string>
+    <string name="welcome_tagline">Fast messages that spare your data</string>
+    <string name="create_account">Create account</string>
+    <string name="sign_in">Sign in</string>
+    <string name="new_account">New account</string>
+    <string name="name">Name</string>
+    <string name="username">Username</string>
+    <string name="username_hint">Available. Latin letters, digits and _</string>
+    <string name="password">Password</string>
+    <string name="password_hint">At least 8 characters. Messages are stored on the server without end-to-end encryption.</string>
+    <string name="continue_label">Continue</string>
+    <string name="back">Back</string>
+    <string name="sign_in_title">Sign in</string>
+    <string name="auth_error">Could not sign in. Check the username and password.</string>
+    <string name="register_error">Could not create the account. Try another username.</string>
+    <string name="network_error">Could not reach the server. Check the connection and try again.</string>
+</resources>

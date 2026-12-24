@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="menu">Menu</string>
+    <string name="online">online</string>
+    <string name="direct_status">Direct chat</string>
+    <string name="saved_status">Saved Messages</string>
+    <string name="members">%1$d members</string>
+    <string name="today">Today</string>
+    <string name="reply">Reply</string>
+    <string name="forward">Forward</string>
+    <string name="copy">Copy</string>
+    <string name="edit">Edit</string>
+    <string name="pin">Pin</string>
+    <string name="delete">Delete</string>
+    <string name="delete_me">Delete for me</string>
+    <string name="delete_everyone">Delete for everyone</string>
+    <string name="retry">Couldn’t send. Tap to retry.</string>
+    <string name="info">Chat info</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="archive">Archive</string>
+    <string name="photo_message">Photo</string>
+    <string name="file_message">File</string>
+    <string name="voice_message">Voice message</string>
+    <string name="edited">edited</string>
+</resources>
