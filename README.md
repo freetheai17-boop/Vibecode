@@ -40,7 +40,7 @@ adb shell pm grant app.nanogram.messenger.debug android.permission.ACCESS_LOCAL_
 
 ## Deploy
 
-The server listens on `PORT`, reads `DATABASE_URL`, and serves `WEB_DIR`. Optional: `INVITE_CODE`, `ADMIN_PASSWORD`.
+The server listens on `PORT`, reads `DATABASE_URL`, and serves `WEB_DIR`. `DATABASE_URL` is required. Admin pages stay closed until `ADMIN_PASSWORD` is set. Optional: `INVITE_CODE`.
 
 A multi-stage image is in `server/Dockerfile`.
 

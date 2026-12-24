@@ -14,8 +14,8 @@ async fn main() -> anyhow::Result<()> {
         )
         .init();
 
-    let database_url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "postgres://nanogram:nanogram@127.0.0.1:5432/nanogram".into());
+    let database_url =
+        std::env::var("DATABASE_URL").map_err(|_| anyhow::anyhow!("DATABASE_URL is required"))?;
     let pool = PgPoolOptions::new()
         .max_connections(10)
         .connect(&database_url)
@@ -34,8 +34,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         pool,
         invite_code: std::env::var("INVITE_CODE").ok().filter(|s| !s.is_empty()),
-        admin_password: std::env::var("ADMIN_PASSWORD")
-            .unwrap_or_else(|_| "change-me-admin".into()),
+        admin_password: std::env::var("ADMIN_PASSWORD").unwrap_or_default(),
         live,
         web_dir,
     };

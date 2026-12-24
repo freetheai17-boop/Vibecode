@@ -3,6 +3,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 
 echo "== server tests =="
+export DATABASE_URL="${DATABASE_URL:-postgres://nanogram:nanogram@127.0.0.1:5432/nanogram}"
 (cd "$root/server" && cargo test --test api)
 
 echo "== rustfmt =="

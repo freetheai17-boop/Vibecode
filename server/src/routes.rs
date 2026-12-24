@@ -139,6 +139,39 @@ async fn chat_member_ids(state: &AppState, chat_id: Uuid) -> ApiResult<Vec<Uuid>
     )
 }
 
+async fn require_owned_media(state: &AppState, user_id: Uuid, media_id: Uuid) -> ApiResult<()> {
+    let owner: Option<Uuid> =
+        sqlx::query_scalar("SELECT owner_id FROM media WHERE id=$1 AND finished")
+            .bind(media_id)
+            .fetch_optional(&state.pool)
+            .await?;
+    match owner {
+        Some(owner) if owner == user_id => Ok(()),
+        Some(_) => Err(ApiError::forbidden()),
+        None => Err(ApiError::not_found()),
+    }
+}
+
+async fn require_media_access(state: &AppState, user_id: Uuid, media_id: Uuid) -> ApiResult<()> {
+    let allowed: Option<i32> = sqlx::query_scalar(
+        "SELECT 1 FROM media md
+         WHERE md.id=$1 AND md.finished AND (
+           md.owner_id=$2 OR EXISTS (
+             SELECT 1 FROM messages m JOIN members mb ON mb.chat_id=m.chat_id
+             WHERE m.media_id=md.id AND mb.user_id=$2 AND m.deleted_at IS NULL
+           )
+         )",
+    )
+    .bind(media_id)
+    .bind(user_id)
+    .fetch_optional(&state.pool)
+    .await?;
+    if allowed.is_none() {
+        return Err(ApiError::forbidden());
+    }
+    Ok(())
+}
+
 async fn notify(state: &AppState, user_ids: &[Uuid]) {
     for id in user_ids {
         let _ = state.live.send(LiveEvent {
@@ -1165,7 +1198,14 @@ async fn insert_message(
     let media_id = if req.media_id.is_empty() {
         None
     } else {
-        Uuid::parse_str(&req.media_id).ok()
+        let id = Uuid::parse_str(&req.media_id)
+            .map_err(|_| ApiError::bad("bad_media", "File is missing."))?;
+        if forwarded_from.is_some() {
+            require_media_access(state, user_id, id).await?;
+        } else {
+            require_owned_media(state, user_id, id).await?;
+        }
+        Some(id)
     };
     let reply = if req.reply_to.is_empty() {
         None
@@ -1441,12 +1481,11 @@ pub async fn media_begin(
     if req.size <= 0 || req.size > MAX_FILE {
         return Err(ApiError::bad("too_big", "File is too large."));
     }
-    let used: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(size),0) FROM media WHERE owner_id=$1 AND finished",
-    )
-    .bind(user.user_id)
-    .fetch_one(&state.pool)
-    .await?;
+    let used: i64 =
+        sqlx::query_scalar("SELECT COALESCE(SUM(size),0)::bigint FROM media WHERE owner_id=$1")
+            .bind(user.user_id)
+            .fetch_one(&state.pool)
+            .await?;
     if used + req.size > MAX_USER_BYTES {
         return Err(ApiError::bad("quota", "Storage limit reached."));
     }
@@ -1491,16 +1530,42 @@ pub async fn media_chunk(
     Path((id, idx)): Path<(Uuid, i32)>,
     body: Bytes,
 ) -> ApiResult<Response> {
-    let owner: Uuid = sqlx::query_scalar("SELECT owner_id FROM media WHERE id=$1")
-        .bind(id)
-        .fetch_optional(&state.pool)
-        .await?
-        .ok_or_else(ApiError::not_found)?;
-    if owner != user.user_id {
+    let row = sqlx::query_as::<_, (Uuid, i64, bool)>(
+        "SELECT owner_id, size, finished FROM media WHERE id=$1",
+    )
+    .bind(id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(ApiError::not_found)?;
+    if row.0 != user.user_id {
         return Err(ApiError::forbidden());
     }
-    if body.len() > CHUNK as usize {
+    if row.2 {
+        return Err(ApiError::bad("finished", "Upload is already finished."));
+    }
+    let max_idx = ((row.1 + i64::from(CHUNK) - 1) / i64::from(CHUNK)) as i32;
+    if idx < 0 || idx >= max_idx {
+        return Err(ApiError::bad("bad_chunk", "Chunk is out of range."));
+    }
+    if body.is_empty() || body.len() > CHUNK as usize {
         return Err(ApiError::bad("too_big", "Chunk is too large."));
+    }
+    let stored: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(SUM(octet_length(bytes)),0)::bigint FROM media_chunks WHERE media_id=$1",
+    )
+    .bind(id)
+    .fetch_one(&state.pool)
+    .await?;
+    let previous: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(octet_length(bytes),0)::bigint FROM media_chunks WHERE media_id=$1 AND idx=$2",
+    )
+    .bind(id)
+    .bind(idx)
+    .fetch_optional(&state.pool)
+    .await?
+    .unwrap_or(0);
+    if stored - previous + body.len() as i64 > row.1 {
+        return Err(ApiError::bad("too_big", "Upload is larger than declared."));
     }
     sqlx::query(
         "INSERT INTO media_chunks(media_id, idx, bytes) VALUES ($1,$2,$3)
@@ -1938,15 +2003,18 @@ pub async fn update_privacy(
 }
 
 fn admin_ok(state: &AppState, headers: &HeaderMap) -> bool {
-    headers
+    if state.admin_password.is_empty() {
+        return false;
+    }
+    let header_pw = headers
         .get("x-admin-password")
+        .and_then(|v| v.to_str().ok());
+    let bearer = headers
+        .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        == Some(state.admin_password.as_str())
-        || headers
-            .get(header::AUTHORIZATION)
-            .and_then(|v| v.to_str().ok())
-            .map(|v| v.strip_prefix("Bearer ").unwrap_or(v) == state.admin_password)
-            .unwrap_or(false)
+        .map(|v| v.strip_prefix("Bearer ").unwrap_or(v));
+    header_pw == Some(state.admin_password.as_str())
+        || bearer == Some(state.admin_password.as_str())
 }
 
 pub async fn admin_page(State(state): State<AppState>, headers: HeaderMap) -> Response {
@@ -1960,13 +2028,8 @@ pub async fn admin_page(State(state): State<AppState>, headers: HeaderMap) -> Re
     Html(
         r#"<!doctype html><meta charset="utf-8"><title>Reports</title>
     <body style="font-family:sans-serif;background:#F4FBF8;color:#161D1B;padding:24px">
-    <h1>Reports</h1><p>Send the admin password as Authorization: Bearer.</p>
-    <pre id="out">Loading…</pre>
-    <script>
-    const pw = new URLSearchParams(location.search).get('p') || '';
-    fetch('/admin/reports', {headers: {'Authorization': 'Bearer ' + pw}})
-      .then(r => r.text()).then(t => out.textContent = t);
-    </script></body>"#
+    <h1>Reports</h1><p>Request /admin/reports with the admin password in the Authorization header.</p>
+    </body>"#
             .to_string(),
     )
     .into_response()

@@ -12,7 +12,6 @@ use axum::extract::DefaultBodyLimit;
 use axum::routing::{delete, get, patch, post};
 use axum::Router;
 use tower_http::compression::CompressionLayer;
-use tower_http::cors::CorsLayer;
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
@@ -130,7 +129,6 @@ pub fn app(state: AppState) -> Router {
         )
         .fallback_service(ServeDir::new(web))
         .layer(CompressionLayer::new().gzip(true).br(true).zstd(true))
-        .layer(CorsLayer::permissive())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
 }

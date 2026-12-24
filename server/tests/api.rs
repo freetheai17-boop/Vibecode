@@ -7,8 +7,7 @@ use tokio::sync::broadcast;
 use uuid::Uuid;
 
 async fn setup() -> (AppState, String) {
-    let url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "postgres://nanogram:nanogram@127.0.0.1:5432/nanogram".into());
+    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL is required");
     let pool = PgPoolOptions::new()
         .max_connections(5)
         .connect(&url)
@@ -332,4 +331,122 @@ async fn mute_does_not_clear_archive() {
     };
     assert!(muted.archived);
     assert!(muted.muted);
+}
+
+#[tokio::test]
+async fn foreign_media_cannot_be_attached() {
+    let (_state, base) = setup().await;
+    let suffix = &Uuid::new_v4().to_string()[..8];
+    let owner: pb::AuthResponse = post_pb(
+        &base,
+        "/v1/auth/register",
+        None,
+        &pb::RegisterRequest {
+            username: format!("owner_{suffix}"),
+            display_name: "Owner".into(),
+            password: "password1".into(),
+            invite_code: String::new(),
+            device_name: "A".into(),
+        },
+    )
+    .await;
+    let other: pb::AuthResponse = post_pb(
+        &base,
+        "/v1/auth/register",
+        None,
+        &pb::RegisterRequest {
+            username: format!("other_{suffix}"),
+            display_name: "Other".into(),
+            password: "password1".into(),
+            invite_code: String::new(),
+            device_name: "B".into(),
+        },
+    )
+    .await;
+    let bytes = b"nanogram-photo";
+    let digest = {
+        use sha2::Digest;
+        hex::encode(sha2::Sha256::digest(bytes))
+    };
+    let begin_res = client()
+        .post(format!("{base}/v1/media/begin"))
+        .bearer_auth(&owner.access_token)
+        .header("content-type", "application/x-protobuf")
+        .body(
+            pb::MediaBeginRequest {
+                mime: "image/jpeg".into(),
+                size: bytes.len() as i64,
+                sha256: digest,
+                width: 1,
+                height: 1,
+                duration_ms: 0,
+                placeholder: vec![],
+            }
+            .encode_to_vec(),
+        )
+        .send()
+        .await
+        .unwrap();
+    let begin_status = begin_res.status();
+    let begin_body = begin_res.bytes().await.unwrap();
+    assert!(
+        begin_status.is_success(),
+        "{begin_status} {}",
+        String::from_utf8_lossy(&begin_body)
+    );
+    let begin = pb::MediaBeginResponse::decode(begin_body.as_ref()).unwrap();
+    let put = client()
+        .put(format!("{base}/v1/media/{}/chunk/0", begin.media_id))
+        .bearer_auth(&owner.access_token)
+        .body(bytes.to_vec())
+        .send()
+        .await
+        .unwrap();
+    assert!(put.status().is_success(), "{}", put.status());
+    let finish = client()
+        .post(format!("{base}/v1/media/{}/finish", begin.media_id))
+        .bearer_auth(&owner.access_token)
+        .send()
+        .await
+        .unwrap();
+    assert!(finish.status().is_success(), "{}", finish.status());
+    let chat: pb::Chat = {
+        let res = client()
+            .get(format!("{base}/v1/chats"))
+            .bearer_auth(&other.access_token)
+            .send()
+            .await
+            .unwrap();
+        let list = pb::ChatList::decode(res.bytes().await.unwrap().as_ref()).unwrap();
+        list.chats
+            .into_iter()
+            .find(|c| c.r#type == "saved")
+            .unwrap()
+    };
+    let stolen = client()
+        .post(format!("{base}/v1/chats/{}/messages", chat.id))
+        .bearer_auth(&other.access_token)
+        .header("content-type", "application/x-protobuf")
+        .body(
+            pb::SendMessageRequest {
+                client_msg_id: "stolen".into(),
+                r#type: "photo".into(),
+                text: String::new(),
+                reply_to: String::new(),
+                media_id: begin.media_id.clone(),
+            }
+            .encode_to_vec(),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(stolen.status(), reqwest::StatusCode::FORBIDDEN);
+    let too_far = client()
+        .put(format!("{base}/v1/media/{}/chunk/4", begin.media_id))
+        .bearer_auth(&owner.access_token)
+        .body(vec![1, 2, 3])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(too_far.status(), reqwest::StatusCode::BAD_REQUEST);
 }
