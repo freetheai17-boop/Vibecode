@@ -1,6 +1,6 @@
 # Nanogram
 
-Nanogram is a calm messenger for Android 12 and newer. The phone app talks to a Rust server. The same server also serves the download site.
+Nanogram is a calm messenger for Android 12 and newer. The phone app talks to the Nanogram API. Locally that API is the Rust server, which also serves the download site. Grok Build hosting runs the Node API in `server/`, which uses the same routes and database schema.
 
 Messages travel over HTTPS and are stored readable on the server. Nanogram does not use end-to-end encryption.
 
@@ -40,9 +40,20 @@ adb shell pm grant app.nanogram.messenger.debug android.permission.ACCESS_LOCAL_
 
 ## Deploy
 
-The server listens on `PORT`, reads `DATABASE_URL`, and serves `WEB_DIR`. `DATABASE_URL` is required. Admin pages stay closed until `ADMIN_PASSWORD` is set. Optional: `INVITE_CODE`.
+The Rust server listens on `PORT`, reads `DATABASE_URL`, and serves `WEB_DIR`. `DATABASE_URL` is required. Admin pages stay closed until `ADMIN_PASSWORD` is set. Optional: `INVITE_CODE`.
 
 A multi-stage image is in `server/Dockerfile`.
+
+Grok Build hosting publishes the `server` folder as a Node app:
+
+```
+cd server
+npm install
+npm run build
+PORT=8082 npm start
+```
+
+That process reads `DATABASE_URL` when it is set. Without it, local runs use PGlite.
 
 ## Release
 

@@ -1,0 +1,17 @@
+{
+  "name": "nanogram",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 8082",
+    "build": "next build && node scripts/migrate.mjs",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-8082}"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "argon2": "0.41.1",
+    "next": "15.5.9",
+    "pg": "8.16.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}
