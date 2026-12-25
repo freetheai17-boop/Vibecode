@@ -1,0 +1,35 @@
+# Build trees
+**/build/
+**/Build/
+**/cmake-build-*/
+build-android-arm64/
+build-android-*/
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.gch
+*.pch
+
+# IDE / OS
+.idea/
+.vscode/
+*.user
+.DS_Store
+*~
+
+# Python / caches
+__pycache__/
+*.pyc
+.cache/
+
+# Local game data / downloads (not for git)
+game-data/
